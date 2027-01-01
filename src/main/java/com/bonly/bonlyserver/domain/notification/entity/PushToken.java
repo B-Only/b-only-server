@@ -15,14 +15,14 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+
+import java.time.Instant;
 
 @Entity
-@Table(name = "push_subscription")
+@Table(name = "push_token")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class PushSubscription extends BaseEntity {
+public class PushToken extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,25 +32,16 @@ public class PushSubscription extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "endpoint", nullable = false, columnDefinition = "TEXT")
-    private String endpoint;
+    @Column(name = "token", nullable = false, length = 512, unique = true)
+    private String token;
 
-    @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "endpoint_hash", nullable = false, length = 64, unique = true)
-    private String endpointHash;
-
-    @Column(name = "p256dh", nullable = false, length = 255)
-    private String p256dh;
-
-    @Column(name = "auth", nullable = false, length = 255)
-    private String auth;
+    @Column(name = "last_used_at", nullable = false)
+    private Instant lastUsedAt;
 
     @Builder
-    private PushSubscription(User user, String endpoint, String endpointHash, String p256dh, String auth) {
+    private PushToken(User user, String token, Instant lastUsedAt) {
         this.user = user;
-        this.endpoint = endpoint;
-        this.endpointHash = endpointHash;
-        this.p256dh = p256dh;
-        this.auth = auth;
+        this.token = token;
+        this.lastUsedAt = lastUsedAt;
     }
 }
