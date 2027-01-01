@@ -1,6 +1,6 @@
 package com.bonly.bonlyserver.domain.wish.entity;
 
-import com.bonly.bonlyserver.domain.crew.entity.Crew;
+import com.bonly.bonlyserver.domain.group.entity.Group;
 import com.bonly.bonlyserver.domain.place.entity.Place;
 import com.bonly.bonlyserver.domain.user.entity.User;
 import com.bonly.bonlyserver.domain.wish.enums.WishStatus;
@@ -26,8 +26,8 @@ import lombok.NoArgsConstructor;
 @Table(
         name = "wish",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_wish_crew_place",
-                columnNames = {"crew_id", "place_id"}
+                name = "uk_wish_group_place",
+                columnNames = {"group_id", "place_id"}
         )
 )
 @Getter
@@ -39,8 +39,8 @@ public class Wish extends BaseEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "crew_id", nullable = false)
-    private Crew crew;
+    @JoinColumn(name = "group_id", nullable = false)
+    private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "place_id", nullable = false)
@@ -55,8 +55,8 @@ public class Wish extends BaseEntity {
     private WishStatus status = WishStatus.ACTIVE;
 
     @Builder
-    private Wish(Crew crew, Place place, User addedBy) {
-        this.crew = crew;
+    private Wish(Group group, Place place, User addedBy) {
+        this.group = group;
         this.place = place;
         this.addedBy = addedBy;
     }

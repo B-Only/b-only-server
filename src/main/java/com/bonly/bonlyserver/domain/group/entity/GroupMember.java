@@ -1,4 +1,4 @@
-package com.bonly.bonlyserver.domain.crew.entity;
+package com.bonly.bonlyserver.domain.group.entity;
 
 import com.bonly.bonlyserver.domain.user.entity.User;
 import com.bonly.bonlyserver.global.entity.BaseEntity;
@@ -22,23 +22,23 @@ import java.time.Instant;
 
 @Entity
 @Table(
-        name = "crew_member",
+        name = "group_member",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_crew_member",
-                columnNames = {"crew_id", "user_id"}
+                name = "uk_group_member",
+                columnNames = {"group_id", "user_id"}
         )
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class CrewMember extends BaseEntity {
+public class GroupMember extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "crew_id", nullable = false)
-    private Crew crew;
+    @JoinColumn(name = "group_id", nullable = false)
+    private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
@@ -58,8 +58,8 @@ public class CrewMember extends BaseEntity {
     private Instant leftAt;
 
     @Builder
-    private CrewMember(Crew crew, User user) {
-        this.crew = crew;
+    private GroupMember(Group group, User user) {
+        this.group = group;
         this.user = user;
     }
 }

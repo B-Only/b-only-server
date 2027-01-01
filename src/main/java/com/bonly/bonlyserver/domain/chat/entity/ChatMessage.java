@@ -2,7 +2,7 @@ package com.bonly.bonlyserver.domain.chat.entity;
 
 import com.bonly.bonlyserver.domain.chat.enums.MessageType;
 import com.bonly.bonlyserver.domain.chat.enums.ShareCardType;
-import com.bonly.bonlyserver.domain.crew.entity.Crew;
+import com.bonly.bonlyserver.domain.group.entity.Group;
 import com.bonly.bonlyserver.domain.moment.entity.Moment;
 import com.bonly.bonlyserver.domain.place.entity.Place;
 import com.bonly.bonlyserver.domain.plan.entity.Plan;
@@ -46,8 +46,8 @@ public class ChatMessage extends BaseEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "crew_id", nullable = false)
-    private Crew crew;
+    @JoinColumn(name = "group_id", nullable = false)
+    private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sender_id")
@@ -85,10 +85,10 @@ public class ChatMessage extends BaseEntity {
     private String clientMessageId;
 
     @Builder
-    private ChatMessage(Crew crew, User sender, MessageType type, String content, Map<String, Object> payload,
+    private ChatMessage(Group group, User sender, MessageType type, String content, Map<String, Object> payload,
                         Place place, ShareCardType shareCardType, Plan plan, Moment moment,
                         String clientMessageId) {
-        this.crew = crew;
+        this.group = group;
         this.sender = sender;
         this.type = type;
         this.content = content;

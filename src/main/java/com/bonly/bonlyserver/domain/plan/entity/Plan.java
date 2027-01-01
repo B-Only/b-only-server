@@ -1,6 +1,6 @@
 package com.bonly.bonlyserver.domain.plan.entity;
 
-import com.bonly.bonlyserver.domain.crew.entity.Crew;
+import com.bonly.bonlyserver.domain.group.entity.Group;
 import com.bonly.bonlyserver.domain.place.entity.Place;
 import com.bonly.bonlyserver.domain.plan.enums.PlanStatus;
 import com.bonly.bonlyserver.domain.user.entity.User;
@@ -37,8 +37,8 @@ public class Plan extends BaseEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "crew_id", nullable = false)
-    private Crew crew;
+    @JoinColumn(name = "group_id", nullable = false)
+    private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "place_id", nullable = false)
@@ -77,13 +77,13 @@ public class Plan extends BaseEntity {
     @Column(name = "canceled_at")
     private Instant canceledAt;
 
-    @GeneratedColumn("case when status in ('NEGOTIATING', 'CONFIRMED') then crew_id end")
-    @Column(name = "active_crew_id", unique = true)
-    private Long activeCrewId;
+    @GeneratedColumn("case when status in ('NEGOTIATING', 'CONFIRMED') then group_id end")
+    @Column(name = "active_group_id", unique = true)
+    private Long activeGroupId;
 
     @Builder
     private Plan(Wish wish, User proposer, LocalDate periodStart, LocalDate periodEnd) {
-        this.crew = wish.getCrew();
+        this.group = wish.getGroup();
         this.place = wish.getPlace();
         this.proposer = proposer;
         this.periodStart = periodStart;

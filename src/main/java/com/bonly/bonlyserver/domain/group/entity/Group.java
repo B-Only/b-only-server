@@ -1,4 +1,4 @@
-package com.bonly.bonlyserver.domain.crew.entity;
+package com.bonly.bonlyserver.domain.group.entity;
 
 import com.bonly.bonlyserver.global.entity.BaseEntity;
 import jakarta.persistence.Column;
@@ -15,10 +15,10 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-@Table(name = "crew")
+@Table(name = "groups")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Crew extends BaseEntity {
+public class Group extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,7 +40,7 @@ public class Crew extends BaseEntity {
     private Instant lastMessageAt;
 
     @Builder
-    private Crew(String name, String profileImageKey, String inviteCode) {
+    private Group(String name, String profileImageKey, String inviteCode) {
         this.name = name;
         this.profileImageKey = profileImageKey;
         this.inviteCode = inviteCode;

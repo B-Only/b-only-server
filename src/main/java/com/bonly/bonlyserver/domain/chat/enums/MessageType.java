@@ -11,6 +11,6 @@ public enum MessageType {
     PLAN_PERIOD_ENDED,  // 고르는 기간 종료
     PLAN_CONFIRMED,     // 약속 확정
     PLAN_CANCELED,      // 약속 취소
-    CREW_CREATED,       // 채팅방 생성
+    GROUP_CREATED,      // 채팅방 생성
     MEMBER_JOINED       // 멤버 입장
 }

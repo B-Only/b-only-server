@@ -1,6 +1,6 @@
 package com.bonly.bonlyserver.domain.notification.entity;
 
-import com.bonly.bonlyserver.domain.crew.entity.Crew;
+import com.bonly.bonlyserver.domain.group.entity.Group;
 import com.bonly.bonlyserver.domain.moment.entity.Moment;
 import com.bonly.bonlyserver.domain.notification.enums.NotificationType;
 import com.bonly.bonlyserver.domain.plan.entity.Plan;
@@ -47,8 +47,8 @@ public class Notification extends BaseEntity {
     private User actor;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "crew_id")
-    private Crew crew;
+    @JoinColumn(name = "group_id")
+    private Group group;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id")
@@ -62,11 +62,11 @@ public class Notification extends BaseEntity {
     private Instant readAt;
 
     @Builder
-    private Notification(User user, NotificationType type, User actor, Crew crew, Plan plan, Moment moment) {
+    private Notification(User user, NotificationType type, User actor, Group group, Plan plan, Moment moment) {
         this.user = user;
         this.type = type;
         this.actor = actor;
-        this.crew = crew;
+        this.group = group;
         this.plan = plan;
         this.moment = moment;
     }
