@@ -3,7 +3,6 @@ package com.bonly.bonlyserver.domain.wish.entity;
 import com.bonly.bonlyserver.domain.crew.entity.Crew;
 import com.bonly.bonlyserver.domain.place.entity.Place;
 import com.bonly.bonlyserver.domain.user.entity.User;
-import com.bonly.bonlyserver.domain.wish.enums.PlaceCategory;
 import com.bonly.bonlyserver.domain.wish.enums.WishStatus;
 import com.bonly.bonlyserver.global.entity.BaseEntity;
 import jakarta.persistence.Column;
@@ -52,18 +51,13 @@ public class Wish extends BaseEntity {
     private User addedBy;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "category", nullable = false, length = 20)
-    private PlaceCategory category;
-
-    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private WishStatus status = WishStatus.ACTIVE;
 
     @Builder
-    private Wish(Crew crew, Place place, User addedBy, PlaceCategory category) {
+    private Wish(Crew crew, Place place, User addedBy) {
         this.crew = crew;
         this.place = place;
         this.addedBy = addedBy;
-        this.category = category;
     }
 }

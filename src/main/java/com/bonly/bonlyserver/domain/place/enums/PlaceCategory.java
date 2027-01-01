@@ -1,4 +1,4 @@
-package com.bonly.bonlyserver.domain.wish.enums;
+package com.bonly.bonlyserver.domain.place.enums;
 
 public enum PlaceCategory {
     RESTAURANT,  // 음식점 (식당, 술집, 분식, 패스트푸드)

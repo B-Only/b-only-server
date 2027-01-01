@@ -1,5 +1,6 @@
 package com.bonly.bonlyserver.domain.place.entity;
 
+import com.bonly.bonlyserver.domain.place.enums.PlaceCategory;
 import com.bonly.bonlyserver.domain.place.enums.PlaceStatus;
 import com.bonly.bonlyserver.global.entity.BaseEntity;
 import jakarta.persistence.Column;
@@ -31,6 +32,10 @@ public class Place extends BaseEntity {
     @Column(name = "google_place_id", nullable = false, length = 512, unique = true)
     private String googlePlaceId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "category", nullable = false, length = 20)
+    private PlaceCategory category;
+
     @Column(name = "lat", precision = 10, scale = 7)
     private BigDecimal lat;
 
@@ -48,9 +53,10 @@ public class Place extends BaseEntity {
     private Instant placeIdCheckedAt;
 
     @Builder
-    private Place(String googlePlaceId, BigDecimal lat, BigDecimal lng, Instant locCachedAt,
-                  Instant placeIdCheckedAt) {
+    private Place(String googlePlaceId, PlaceCategory category, BigDecimal lat, BigDecimal lng,
+                  Instant locCachedAt, Instant placeIdCheckedAt) {
         this.googlePlaceId = googlePlaceId;
+        this.category = category;
         this.lat = lat;
         this.lng = lng;
         this.locCachedAt = locCachedAt;
