@@ -38,7 +38,7 @@ public class MomentComment extends BaseEntity {
     @JoinColumn(name = "parent_id")
     private MomentComment parent;
 
-    @Column(name = "content", nullable = false, length = 1000)
+    @Column(name = "content", nullable = false, length = 300)
     private String content;
 
     @Builder
