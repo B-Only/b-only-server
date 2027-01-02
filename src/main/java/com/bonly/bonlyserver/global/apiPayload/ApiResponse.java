@@ -2,6 +2,7 @@ package com.bonly.bonlyserver.global.apiPayload;
 
 import com.bonly.bonlyserver.global.apiPayload.code.BaseErrorCode;
 import com.bonly.bonlyserver.global.apiPayload.code.BaseSuccessCode;
+import com.bonly.bonlyserver.global.apiPayload.code.GeneralSuccessCode;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -29,6 +30,10 @@ public class ApiResponse<T> {
 
     @JsonProperty
     private final T result;
+
+    public static <T> ApiResponse<T> onSuccess(T result) {
+        return onSuccess(GeneralSuccessCode.OK, result);
+    }
 
     public static <T> ApiResponse<T> onSuccess(BaseSuccessCode code, T result) {
         return new ApiResponse<>(code.getStatus(), true, code.getCode(), code.getMessage(), result);
