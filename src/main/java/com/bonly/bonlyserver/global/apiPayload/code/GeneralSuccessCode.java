@@ -13,6 +13,6 @@ public enum GeneralSuccessCode implements BaseSuccessCode {
     ACCEPTED(HttpStatus.ACCEPTED, "SUCCESS202_1", "요청이 수락되었으며, 처리가 진행 중입니다.");
 
     private final HttpStatus status;
-    private final String code;가
+    private final String code;
     private final String message;
 }
