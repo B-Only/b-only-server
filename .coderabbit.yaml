@@ -38,7 +38,8 @@ knowledge_base:
     enabled: true
     # 팀 컨벤션 문서. 리뷰 기준으로 사용된다
     filePatterns:
-      - "docs/CONVENTION.md"
+      - files: "docs/CONVENTION.md"
+        applyTo: "src/**/*.java"
 
 chat:
   auto_reply: true
