@@ -29,7 +29,7 @@ jobs:
 
           gh api "repos/$REPO/pulls/$PR_NUMBER" > pr.json
 
-          jq --argjson userMap "$USER_MAP" '
+          jq --argjson userMap "$USER_MAP" --slurpfile event "$GITHUB_EVENT_PATH" '
             def section($name):
               (.body // "")
               | gsub("\r"; "")
@@ -46,7 +46,7 @@ jobs:
 
             ($userMap | with_entries(.key |= ascii_downcase)) as $ids
             | (.user.login | ascii_downcase) as $author
-            | ([.requested_teams[].slug | ascii_downcase | $ids[.] // empty | .[]] + [.requested_reviewers[].login]
+            | ([$event[0].pull_request.requested_teams[]?.slug | ascii_downcase | $ids[.] // empty | .[]] + [.requested_reviewers[].login]
                 | map(ascii_downcase | select(. != $author) | $ids[.] // empty) | unique) as $users
             | .base.repo.html_url as $repoUrl
             | ([section("관련 이슈") | scan("#[0-9]+")] | unique
