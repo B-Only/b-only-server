@@ -1,0 +1,98 @@
+name: Discord PR review reminder
+
+on:
+  schedule:
+    # UTC 기준: 06:00 = 한국 15:00, 15:00 = 한국 00:00
+    - cron: '0 6,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord reminders
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          USER_MAP: ${{ vars.DISCORD_USER_MAP || '{}' }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL 시크릿이 없어 알림을 건너뜁니다."
+            exit 0
+          fi
+
+          failed=0
+          numbers=$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | select(.draft | not) | .number')
+
+          for number in $numbers; do
+            gh api --paginate "repos/$REPO/pulls/$number/reviews?per_page=100" --jq '.[]' > reviews.json
+
+            approved=$(jq --slurp '
+              map(select(.user.type != "Bot" and (.state | IN("APPROVED", "CHANGES_REQUESTED", "DISMISSED"))))
+              | group_by(.user.login) | any(max_by(.submitted_at).state == "APPROVED")
+            ' reviews.json)
+            if [ "$approved" = "true" ]; then
+              echo "#$number 승인됨, 건너뜀"
+              continue
+            fi
+
+            gh api "repos/$REPO/pulls/$number" > pr.json
+
+            jq --argjson userMap "$USER_MAP" --slurpfile reviews reviews.json '
+              def section($name):
+                (.body // "")
+                | gsub("\r"; "")
+                | gsub("<!--[\\s\\S]*?-->"; "")
+                | gsub("!\\[[^\\]]*\\]\\([^)]*\\)|<img[^>]*>"; "")
+                | reduce split("\n")[] as $line ({on: false, out: []};
+                    if $line | startswith("## ") then .on = ($line[3:] | startswith($name))
+                    elif .on and ($line | test("^\\s*[-*]?\\s*$") | not) then .out += [$line]
+                    else . end)
+                | .out | join("\n");
+
+              def cut($n): if length > $n then .[0:$n] + "…" else . end;
+              def field($name; $value): if $value == "" then empty else {name: $name, value: $value} end;
+
+              ($userMap | with_entries(.key |= ascii_downcase)) as $ids
+              | (.user.login | ascii_downcase) as $author
+              | ([.requested_teams[].slug | ascii_downcase | $ids[.] // empty | .[]]
+                  + [.requested_reviewers[].login]
+                  + [$reviews[].user.login // empty]
+                  | map(ascii_downcase | select(. != $author) | $ids[.] // empty) | unique) as $users
+              | .base.repo.html_url as $repoUrl
+              | ([section("관련 이슈") | scan("#[0-9]+")] | unique
+                  | map("[\(.)](\($repoUrl)/issues/\(.[1:]))") | join(", ")) as $issues
+              | {
+                  content: (["🚨 아직 승인되지 않은 PR이 있어요! 리뷰 부탁드려요"] + ($users | map("<@\(.)>")) | join(" ")),
+                  allowed_mentions: {parse: [], users: $users},
+                  embeds: [{
+                    title: ("#\(.number) \(.title)" | cut(250)),
+                    url: .html_url,
+                    color: 15548997,
+                    author: {name: .user.login, url: .user.html_url, icon_url: .user.avatar_url},
+                    fields: [
+                      field("작업 내용"; section("작업 내용") | cut(500)),
+                      field("리뷰 포인트"; section("리뷰 포인트") | cut(500)),
+                      field("브랜치"; "`\(.head.ref)` → `\(.base.ref)`"),
+                      field("변경 규모"; "파일 \(.changed_files)개 · +\(.additions) −\(.deletions)"),
+                      field("관련 이슈"; $issues)
+                    ],
+                    timestamp: .created_at
+                  }]
+                }
+            ' pr.json > payload.json
+
+            curl --silent --show-error --fail-with-body \
+              -H "Content-Type: application/json" \
+              --data @payload.json \
+              "$WEBHOOK_URL" || failed=1
+            sleep 1
+          done
+
+          exit "$failed"

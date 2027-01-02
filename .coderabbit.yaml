@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+tone_instructions: "부드럽고 간결하게 제안하는 말투로 쓴다. 꼭 고쳐야 할 문제와 네이밍 규칙 위반 위주로 말하고, 사소한 지적은 생략한다."
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  poem: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "^main$"
+      - "^develop$"
+
+  path_filters:
+    - "!**/build/**"
+    - "!gradle/wrapper/**"
+    - "!gradlew"
+    - "!gradlew.bat"
+
+  path_instructions:
+    - path: "src/main/java/**/entity/**"
+      instructions: |
+        - 연관관계가 지연 로딩(LAZY)인지 확인한다.
+        - 컬럼의 nullable, 길이, 유니크 제약이 의도에 맞는지 확인한다.
+        - DB는 PostgreSQL이다. 예약어 충돌이나 호환되지 않는 타입이 있는지 확인한다.
+    - path: "src/main/java/**"
+      instructions: |
+        - N+1 쿼리, 트랜잭션 범위, 예외 처리 누락을 우선 확인한다.
+        - 네이밍은 docs/CONVENTION.md를 기준으로 확인한다.
+        - 그 외 단순 취향 차이의 스타일 지적은 하지 않는다.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    # 팀 컨벤션 문서. 리뷰 기준으로 사용된다
+    filePatterns:
+      - files: "docs/CONVENTION.md"
+        applyTo: "src/**/*.java"
+
+chat:
+  auto_reply: true
