@@ -1,0 +1,68 @@
+name: Discord PR approved
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  notify:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Discord notification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_ID: ${{ github.event.review.id }}
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          USER_MAP: ${{ vars.DISCORD_USER_MAP || '{}' }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_WEBHOOK_URL 시크릿이 없어 알림을 건너뜁니다."
+            exit 0
+          fi
+
+          gh api "repos/$REPO/pulls/$PR_NUMBER/reviews/$REVIEW_ID/comments" > comments.json
+
+          jq --argjson userMap "$USER_MAP" --slurpfile comments comments.json '
+            def clean: (. // "") | gsub("\r"; "") | gsub("<!--[\\s\\S]*?-->"; "") | gsub("^\\s+|\\s+$"; "");
+            def cut($n): if length > $n then .[0:$n] + "…" else . end;
+            def field($name; $value): if $value == "" then empty else {name: $name, value: $value} end;
+
+            ($userMap | with_entries(.key |= ascii_downcase)) as $ids
+            | .review as $review
+            | .pull_request
+            | [.user.login | ascii_downcase | $ids[.] // empty] as $users
+            | $comments[0] as $all
+            | ($all[:3]
+                | map("`\(.path | split("/") | last | cut(60))` \(.body | clean | gsub("\\s+"; " ") | cut(200))")
+                | if ($all | length) > 3 then . + ["외 \(($all | length) - 3)개"] else . end
+                | join("\n")) as $codeComments
+            | {
+                content: (["✅ PR이 승인됐어요"] + ($users | map("<@\(.)>")) | join(" ")),
+                allowed_mentions: {parse: [], users: $users},
+                embeds: [{
+                  title: ("#\(.number) \(.title)" | cut(250)),
+                  url: $review.html_url,
+                  color: 5763719,
+                  author: {name: "\($review.user.login) 님이 승인", url: $review.user.html_url, icon_url: $review.user.avatar_url},
+                  fields: [
+                    field("코멘트"; $review.body | clean | cut(500)),
+                    field("코드 코멘트"; $codeComments),
+                    field("브랜치"; "`\(.head.ref)` → `\(.base.ref)`")
+                  ],
+                  timestamp: $review.submitted_at
+                }]
+              }
+          ' "$GITHUB_EVENT_PATH" > payload.json
+
+          curl --silent --show-error --fail-with-body \
+            -H "Content-Type: application/json" \
+            --data @payload.json \
+            "$WEBHOOK_URL"
